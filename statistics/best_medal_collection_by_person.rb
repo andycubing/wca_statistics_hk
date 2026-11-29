@@ -26,7 +26,7 @@ class BestMedalCollectionByPerson < Statistic
         WHERE 1
           AND round_type_id IN ('c', 'f')
           AND best > 0
-          AND result.country_id = 'Vietnam'
+          AND result.country_id = 'Hong Kong'
         GROUP BY person_id
       ) AS medals_by_country
       JOIN persons person ON person.wca_id = person_id AND sub_id = 1
