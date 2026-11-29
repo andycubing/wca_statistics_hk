@@ -51,13 +51,13 @@ class WinnedWeekCount < GroupedStatistic
           DATE_ADD(c.start_date, INTERVAL(-WEEKDAY(c.start_date)) DAY) AS week_start
         FROM results r
         JOIN competitions c ON c.id = r.competition_id
-        JOIN persons p ON p.wca_id = r.person_id AND p.sub_id = 1 AND p.country_id = 'Vietnam'
+        JOIN persons p ON p.wca_id = r.person_id AND p.sub_id = 1 AND p.country_id = 'Hong Kong'
         WHERE r.best > 0
         GROUP BY r.event_id, week_start
       ) bw
       JOIN results r ON r.event_id = bw.event_id AND r.best = bw.week_best
       JOIN competitions c ON c.id = r.competition_id
-      JOIN persons p ON p.wca_id = r.person_id AND p.sub_id = 1 AND p.country_id = 'Vietnam'
+      JOIN persons p ON p.wca_id = r.person_id AND p.sub_id = 1 AND p.country_id = 'Hong Kong'
       WHERE DATE_ADD(c.start_date, INTERVAL(-WEEKDAY(c.start_date)) DAY) = bw.week_start
       GROUP BY bw.event_id, p.wca_id, p.name
       ORDER BY winned_weeks DESC;
