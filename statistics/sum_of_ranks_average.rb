@@ -15,7 +15,7 @@ class SumOfRanksAverage < Statistic
                 COUNT(DISTINCT ra.person_id) + 1 AS max_rank
             FROM ranks_average ra
             JOIN persons p ON p.wca_id = ra.person_id
-            WHERE p.country_id = 'Vietnam'
+            WHERE p.country_id = 'Hong Kong'
             AND ra.event_id NOT IN ('333mbo','magic','mmagic','333ft','333mbf')
             GROUP BY ra.event_id
         ),
@@ -26,7 +26,7 @@ class SumOfRanksAverage < Statistic
                 e.id as event_id
             FROM persons p
             JOIN events e
-            WHERE p.country_id = 'Vietnam'
+            WHERE p.country_id = 'Hong Kong'
                 AND e.id NOT IN ('333mbo','magic','mmagic','333ft','333mbf')
             AND p.sub_id = 1
         ),
