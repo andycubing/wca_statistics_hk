@@ -2,7 +2,7 @@ require_relative "../core/statistic"
 
 class LeastNoShows < Statistic
   def initialize
-    @title = "Competitions with the least number of no-shows in Vietnam"
+    @title = "Competitions with the least number of no-shows in Hong Kong"
     @note = "This statistic shows the competitions in Vietnam with the least number of no-shows (registered but did not compete in any event of the comp)."
     @table_header = { "Competition" => :left, "Total registered" => :right, "Total competed" => :right, "No-shows" => :right }
   end
@@ -20,7 +20,7 @@ class LeastNoShows < Statistic
         SELECT wca_id FROM users WHERE id = r.user_id
       )
       WHERE r.competing_status = 'accepted'
-        AND c.country_id = 'Vietnam' AND c.use_wca_registration = 1
+        AND c.country_id = 'Hong Kong' AND c.use_wca_registration = 1
       GROUP BY c.id, c.name
       ORDER BY no_shows ASC, total_registered DESC
       LIMIT 20
