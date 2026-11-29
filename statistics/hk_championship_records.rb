@@ -2,10 +2,10 @@ require_relative "../core/grouped_statistic"
 require_relative "../core/solve_time"
 require_relative "../core/events"
 
-class VietnameseChampionshipRecords < GroupedStatistic
+class HKChampionshipRecords < GroupedStatistic
   def initialize
-    @title = "Vietnamese Championship records"
-    @note = "This is a list of the best results from all Vietnamese Championships. It corresponds to Olympic records for Olympic sports."
+    @title = "Hong Kong Championship records"
+    @note = "This is a list of the best results from all Hong Kong Championships."
     @table_header = { "Event" => :left, "Result" => :right, "Person" => :left, "Competition" => :left }
   end
 
@@ -18,11 +18,11 @@ class VietnameseChampionshipRecords < GroupedStatistic
         best single,
         average
       FROM results
-      JOIN persons person ON person.wca_id = person_id AND person.sub_id = 1 AND person.country_id = 'Vietnam'
+      JOIN persons person ON person.wca_id = person_id AND person.sub_id = 1 AND person.country_id = 'Hong Kong'
       JOIN competitions competition ON competition.id = competition_id
       JOIN countries country ON country.id = person.country_id
       JOIN championships ON championships.competition_id = results.competition_id
-      WHERE championship_type = 'VN'
+      WHERE championship_type = 'HK'
     SQL
   end
 
