@@ -17,7 +17,7 @@ class MostFinals < Statistic
           person.name person_name,
           COUNT(*) finals_count
         FROM results
-        JOIN persons person ON person.wca_id = results.person_id AND person.sub_id = 1 AND person.country_id = 'Vietnam'
+        JOIN persons person ON person.wca_id = results.person_id AND person.sub_id = 1 AND person.country_id = 'Hong Kong'
         JOIN round_types round_type ON round_type.id = round_type_id
         WHERE round_type.final = 1
         GROUP BY person_id
