@@ -23,7 +23,7 @@ class DelegatedInMostConsecutiveWeeks < Statistic
         competition.start_date
       FROM competition_delegates cd
       JOIN users user ON user.id = cd.delegate_id
-      JOIN persons person ON person.wca_id = user.wca_id AND person.sub_id = 1 AND person.country_id = 'Vietnam'
+      JOIN persons person ON person.wca_id = user.wca_id AND person.sub_id = 1 AND person.country_id = 'Hong Kong'
       JOIN competitions competition ON competition.id = competition_id
     SQL
   end
