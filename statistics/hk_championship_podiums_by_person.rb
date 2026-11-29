@@ -20,7 +20,7 @@ class HKChampionshipPodiumsByPerson < Statistic
               AND r2.round_type_id = r.round_type_id
               AND r2.pos < r.pos
               AND r2.country_id != 'Hong Kong'
-          ) AS vn_rank
+          ) AS hk_rank
         FROM results r
         JOIN competitions competition ON competition.id = r.competition_id
         JOIN championships ON championships.competition_id = r.competition_id
@@ -39,9 +39,9 @@ class HKChampionshipPodiumsByPerson < Statistic
       FROM (
         SELECT
           person_id,
-          SUM(CASE WHEN vn_rank = 1 THEN 1 ELSE 0 END) gold_medals,
-          SUM(CASE WHEN vn_rank = 2 THEN 1 ELSE 0 END) silver_medals,
-          SUM(CASE WHEN vn_rank = 3 THEN 1 ELSE 0 END) bronze_medals
+          SUM(CASE WHEN hk_rank = 1 THEN 1 ELSE 0 END) gold_medals,
+          SUM(CASE WHEN hk_rank = 2 THEN 1 ELSE 0 END) silver_medals,
+          SUM(CASE WHEN hk_rank = 3 THEN 1 ELSE 0 END) bronze_medals
         FROM hk_results
         GROUP BY person_id
       ) AS medals_by_country
