@@ -2,31 +2,30 @@ require_relative "../core/statistic"
 
 class KinchRankings < Statistic
   def initialize
-    @title = "Kinch rankings of Vietnamese competitors"
+    @title = "Kinch rankings of Hong Kong competitors"
     @table_header = { "Person" => :left, "Kinch" => :center, "333" => :center, "222" => :center, "444" => :center, "555" => :center, "666" => :center, "777" => :center, "333oh" => :center, "sq1" => :center, "minx" => :center, "pyram" => :center, "skewb" => :center, "clock" => :center, "333bf" => :center, "444bf" => :center, "555bf" => :center, "333fm" => :center, "333mbf" => :center }
   end
 
   def query
     <<-SQL
-        WITH vn_avg AS (
-            SELECT ra.event_id, MIN(ra.best) AS vn_avg
+        WITH hk_avg AS (
+            SELECT ra.event_id, MIN(ra.best) AS hk_avg
             FROM ranks_average ra
             JOIN persons p ON p.wca_id = ra.person_id
-            WHERE p.country_id = 'Vietnam'
+            WHERE p.country_id = 'Hong Kong'
             AND p.sub_id = 1
             GROUP BY ra.event_id
         ),
 
-        vn_single AS (
-            SELECT rs.event_id, MIN(rs.best) AS vn_single
+        hk_single AS (
+            SELECT rs.event_id, MIN(rs.best) AS hk_single
             FROM ranks_single rs
             JOIN persons p ON p.wca_id = rs.person_id
-            WHERE p.country_id = 'Vietnam'
+            WHERE p.country_id = 'Hong Kong'
             AND p.sub_id = 1
             GROUP BY rs.event_id
         ),
 
-        -- gộp PB 1 lần (tránh join 2 bảng nhiều lần)
         pb AS (
             SELECT 
                 p.wca_id AS person_id,
@@ -35,7 +34,6 @@ class KinchRankings < Statistic
                 rs.best AS pb_single
             FROM persons p
 
-            -- tạo danh sách event chuẩn
             JOIN (
                 SELECT DISTINCT event_id FROM ranks_average
                 UNION
@@ -50,7 +48,7 @@ class KinchRankings < Statistic
                 ON rs.person_id = p.wca_id
             AND rs.event_id = e.event_id
 
-            WHERE p.country_id = 'Vietnam'
+            WHERE p.country_id = 'Hong Kong'
             AND p.sub_id = 1
             AND p.wca_id IN (
                 SELECT person_id
@@ -61,7 +59,6 @@ class KinchRankings < Statistic
             )
         ),
 
-        -- tính kinch cho tất cả event (trừ mbf)
         kinch_base AS (
             SELECT
                 pb.person_id,
@@ -70,22 +67,22 @@ class KinchRankings < Statistic
                     WHEN pb.event_id IN ('222','333','444','555','666','777','333oh','sq1','minx','pyram','skewb','clock')
                         THEN
                             CASE WHEN pb.pb_avg IS NULL OR pb.pb_avg = 0 THEN 0
-                            ELSE LEAST(1.0, vn_avg.vn_avg / pb.pb_avg)
+                            ELSE LEAST(1.0, hk_avg.hk_avg / pb.pb_avg)
                             END
 
                     WHEN pb.event_id IN ('444bf','555bf')
                         THEN
                             CASE WHEN pb.pb_single IS NULL OR pb.pb_single = 0 THEN 0
-                            ELSE LEAST(1.0, vn_single.vn_single / pb.pb_single)
+                            ELSE LEAST(1.0, hk_single.hk_single / pb.pb_single)
                             END
 
                     WHEN pb.event_id IN ('333bf','333fm')
                         THEN GREATEST(
                             CASE WHEN pb.pb_single IS NULL OR pb.pb_single = 0 THEN 0
-                            ELSE LEAST(1.0, vn_single.vn_single / pb.pb_single)
+                            ELSE LEAST(1.0, hk_single.hk_single / pb.pb_single)
                             END,
                             CASE WHEN pb.pb_avg IS NULL OR pb.pb_avg = 0 THEN 0
-                            ELSE LEAST(1.0, vn_avg.vn_avg / pb.pb_avg)
+                            ELSE LEAST(1.0, hk_avg.hk_avg / pb.pb_avg)
                             END
                         )
 
@@ -93,12 +90,11 @@ class KinchRankings < Statistic
                 END AS kinch_score
 
             FROM pb
-            LEFT JOIN vn_avg USING(event_id)
-            LEFT JOIN vn_single USING(event_id)
+            LEFT JOIN hk_avg USING(event_id)
+            LEFT JOIN hk_single USING(event_id)
             WHERE pb.event_id IS NOT NULL
         ),
 
-        -- MBF decode trực tiếp từ ranks_single (KHÔNG scan results nữa)
         mbf AS (
             SELECT
                 rs.person_id,
@@ -117,8 +113,8 @@ class KinchRankings < Statistic
             FROM mbf
         ),
 
-        vn_mbf AS (
-            SELECT MAX(score) AS vn_score
+        hk_mbf AS (
+            SELECT MAX(score) AS hk_score
             FROM mbf_score ms
             JOIN persons p ON p.wca_id = ms.person_id
             WHERE p.country_id = 'Vietnam'
@@ -128,10 +124,10 @@ class KinchRankings < Statistic
             SELECT
                 ms.person_id,
                 '333mbf' AS event_id,
-                COALESCE(ms.score / v.vn_score, 0) AS kinch_score
+                COALESCE(ms.score / v.hk_score, 0) AS kinch_score
             FROM mbf_score ms
             JOIN persons p ON p.wca_id = ms.person_id
-            CROSS JOIN vn_mbf v
+            CROSS JOIN hk_mbf v
             WHERE p.country_id = 'Vietnam'
         ),
 
