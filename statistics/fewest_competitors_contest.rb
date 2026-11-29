@@ -18,9 +18,9 @@ class FewestCompetitorsContest < Statistic
           competition_id
         FROM results
         GROUP BY competition_id
-        HAVING competitors_count <= 100 -- raise the bar because there is currently no comp in Vietnam having less than 15 competitors
+        HAVING competitors_count <= 100 -- raise the bar because there is currently no comp in Hong Kong having less than 15 competitors
       ) AS competitors_count_by_competition
-      JOIN competitions competition ON competition.id = competition_id AND competition.country_id = 'Vietnam'
+      JOIN competitions competition ON competition.id = competition_id AND competition.country_id = 'Hong Kong'
       ORDER BY competitors_count
     SQL
   end
