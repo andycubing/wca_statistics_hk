@@ -114,7 +114,7 @@ Dir.mktmpdir do |tmp_direcory|
       # 3. Filter out non-HK results
       Helpers.timed_task("Filtering data for HK only") do
         sql_results = <<~SQL
-          CREATE TABLE vn_comp_ids AS 
+          CREATE TABLE hk_comp_ids AS 
           SELECT id FROM competitions WHERE country_id = 'Hong Kong';
 
           CREATE TABLE results_new AS 
@@ -122,7 +122,7 @@ Dir.mktmpdir do |tmp_direcory|
           WHERE person_country_id = 'Hong Kong'
             OR regional_single_record IN ('WR', 'AfR', 'AsR', 'ER', 'NAR', 'OcR', 'SAR')
             OR regional_average_record IN ('WR', 'AfR', 'AsR', 'ER', 'NAR', 'OcR', 'SAR')
-            OR competition_id IN (SELECT id FROM vn_comp_ids);
+            OR competition_id IN (SELECT id FROM hk_comp_ids);
 
           CREATE TABLE result_attempts_new AS
           SELECT ra.* FROM result_attempts ra
@@ -130,7 +130,7 @@ Dir.mktmpdir do |tmp_direcory|
 
           DROP TABLE result_attempts;
           DROP TABLE results;
-          DROP TABLE vn_comp_ids;
+          DROP TABLE hk_comp_ids;
 
           ALTER TABLE results_new RENAME TO results;
           ALTER TABLE result_attempts_new RENAME TO result_attempts;
