@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '0 18 * * *'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   main:
     runs-on: ubuntu-latest
